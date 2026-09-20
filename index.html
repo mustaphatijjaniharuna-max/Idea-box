@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0c0e14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<title>What Should I Build? — Project Challenge Generator</title>
+<meta name="description" content="Pick your skill level, interests and time. Get a concrete project challenge with a checklist.">
+<link rel="stylesheet" href="css/styles.css">
+<script id="wsib-theme-boot">
+/* set the theme before first paint so there is no flash of the wrong colour */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('whatshouldibuild.theme'); } catch (e) {}
+  if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+ <div class="brand">
+    <span class="brand-mark">🎯</span>
+    <div>
+      <h1>What Should I Build?</h1>
+      <p class="brand-sub">Tell me your constraints. I'll tell you what to make.</p>
+    </div>
+ </div>
+
+ <div class="topbar-right">
+    <div class="level-pill" id="levelPill" title="Your builder level">
+      <span id="levelEmoji">🌱</span>
+      <span id="levelName">Curious</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle colour theme" title="Toggle theme">
+      <span id="themeIcon">☀️</span>
+    </button>
+    <button class="icon-btn" id="statsToggle" aria-label="Show progress" title="Your progress">
+      📊
+    </button>
+ </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================== PICKER ===================== -->
+ <section class="picker" id="pickerScreen">
+
+    <div class="field">
+      <label class="field-label">What's your level?</label>
+      <div class="chips" id="difficultyChips" role="radiogroup" aria-label="Difficulty"></div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">What are you into? <span class="hint">pick any number</span></label>
+      <div class="chips" id="interestChips" role="group" aria-label="Interests"></div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">How much time do you have?</label>
+      <div class="chips" id="timeChips" role="radiogroup" aria-label="Time available"></div>
+    </div>
+
+    <div class="picker-actions">
+      <button class="btn primary big" id="generateBtn">
+        <span>🎲</span> Give Me A Challenge
+      </button>
+      <button class="btn ghost" id="surpriseBtn" title="Skip the questions — just pick something">
+        Surprise me
+      </button>
+    </div>
+
+    <p class="pool-note" id="poolNote"></p>
+ </section>
+
+  <!-- ===================== CHALLENGE ===================== -->
+ <section class="challenge" id="challengeScreen" hidden>
+
+    <div class="challenge-head">
+      <div class="challenge-meta">
+        <span class="badge" id="cDifficulty"></span>
+        <span class="badge" id="cTime"></span>
+        <span class="badge dim" id="cPickReason"></span>
+      </div>
+      <h2 id="cTitle"></h2>
+      <p class="mission" id="cMission"></p>
+      <div class="chips static" id="cInterests"></div>
+    </div>
+
+    <div class="progress-bar" aria-hidden="true">
+      <div class="progress-fill" id="cProgressFill"></div>
+    </div>
+    <p class="progress-label" id="cProgressLabel"></p>
+
+    <div class="columns">
+      <div class="panel">
+        <h3>🎯 You MUST have</h3>
+        <ul class="checklist" id="requiredList"></ul>
+      </div>
+      <div class="panel">
+        <h3>⭐ Bonus challenges</h3>
+        <ul class="checklist" id="bonusList"></ul>
+      </div>
+    </div>
+
+    <div class="columns">
+      <div class="panel slim">
+        <h3>🧠 Skills you'll practice</h3>
+        <div class="chips static" id="cSkills"></div>
+      </div>
+      <div class="panel slim">
+        <h3>🧰 Suggested stack</h3>
+        <div class="chips static stack" id="cStack"></div>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <label for="liveUrl" class="field-label">Where's it live? <span class="hint">optional</span></label>
+      <div class="submit-input">
+        <input type="url" id="liveUrl" placeholder="https://my-project.netlify.app">
+        <button class="btn ghost" id="saveUrlBtn">Save</button>
+      </div>
+    </div>
+
+    <div class="challenge-actions">
+      <button class="btn primary" id="completeBtn">✅ Mark Challenge Complete</button>
+      <button class="btn ghost" id="anotherBtn">🎲 Give Me Another</button>
+      <button class="btn ghost" id="newPrefsBtn">⚙️ Change my answers</button>
+    </div>
+
+    <p class="complete-note" id="completeNote"></p>
+ </section>
+
+</main>
+
+<!-- ===================== STATS DRAWER ===================== -->
+<aside class="drawer" id="statsDrawer" hidden>
+ <div class="drawer-head">
+    <h2>Your Progress</h2>
+    <button class="icon-btn" id="closeStats" aria-label="Close">✕</button>
+ </div>
+
+ <div class="level-card">
+    <div class="level-row">
+      <div>
+        <div class="level-current" id="statLevelBig">🌱 Curious</div>
+        <div class="muted" id="statLevelNext"></div>
+      </div>
+      <div class="level-count" id="statLevelCount">0</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="statLevelFill"></div></div>
+ </div>
+
+ <div class="stat-grid">
+    <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-label">Completed</div></div>
+    <div class="stat"><div class="stat-num" id="statStreak">0</div><div class="stat-label">Day streak</div></div>
+    <div class="stat"><div class="stat-num" id="statBonus">0</div><div class="stat-label">Bonus done</div></div>
+    <div class="stat"><div class="stat-num" id="statAreas">0</div><div class="stat-label">Areas explored</div></div>
+ </div>
+
+ <h3 class="drawer-sub">🏆 Achievements</h3>
+ <div class="achievements" id="achievementGrid"></div>
+
+ <h3 class="drawer-sub">✅ Completed</h3>
+ <ul class="completed-list" id="completedList"></ul>
+
+ <button class="btn danger ghost" id="resetBtn">Reset all progress</button>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- toast host for achievements -->
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/challenges.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
